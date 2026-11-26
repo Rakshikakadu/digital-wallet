@@ -1,0 +1,16 @@
+# Mac
+.DS_Store
+
+# IntelliJ
+.idea/
+*.iml
+
+# Java build output
+target/
+
+# Angular (for later)
+node_modules/
+dist/
+
+# Environment files
+.env
