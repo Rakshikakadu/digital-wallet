@@ -60,4 +60,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(
                 ApiError.of(status.value(), status.getReasonPhrase(), message, request.getRequestURI()));
     }
+
+    // URL doesn't exist → 404 (not 500)
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "Endpoint not found", request);
+    }
+
+    // Wrong HTTP method, e.g. GET on a POST-only endpoint → 405
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMethodNotAllowed(HttpServletRequest request) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method not allowed for this endpoint", request);
+    }
 }
