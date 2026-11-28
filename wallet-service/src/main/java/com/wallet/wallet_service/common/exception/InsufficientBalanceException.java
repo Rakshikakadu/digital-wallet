@@ -1,7 +1,10 @@
 package com.wallet.wallet_service.common.exception;
 
-public class InsufficientBalanceException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class InsufficientBalanceException extends ApiException {
+
     public InsufficientBalanceException() {
-        super("Insufficient wallet balance");
+        super(HttpStatus.BAD_REQUEST, "Insufficient wallet balance");
     }
 }
