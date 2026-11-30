@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 
 @Entity
@@ -29,6 +30,15 @@ public class Wallet {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    @Column(name = "pin_hash")
+    private String pinHash;
+
+    @Column(name = "failed_pin_attempts", nullable = false)
+    private int failedPinAttempts;
+
+    @Column(name = "pin_locked_until")
+    private Instant pinLockedUntil;
 
     public Wallet(Long userId) {
         this.userId = userId;
@@ -52,5 +62,35 @@ public class Wallet {
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
+    }
+
+    public boolean hasPin() {
+        return pinHash != null;
+    }
+
+    public void updatePin(String newPinHash) {
+        this.pinHash = newPinHash;
+        resetPinAttempts();
+    }
+
+    public boolean isPinLocked(Instant now) {
+        return pinLockedUntil != null && now.isBefore(pinLockedUntil);
+    }
+
+    public void recordFailedPinAttempt(Instant now, int maxAttempts, Duration lockDuration) {
+        failedPinAttempts++;
+        if (failedPinAttempts >= maxAttempts) {
+            pinLockedUntil = now.plus(lockDuration);
+            failedPinAttempts = 0;
+        }
+    }
+
+    public void resetPinAttempts() {
+        failedPinAttempts = 0;
+        pinLockedUntil = null;
+    }
+
+    public int pinAttemptsRemaining(int maxAttempts) {
+        return maxAttempts - failedPinAttempts;
     }
 }
