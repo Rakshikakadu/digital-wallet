@@ -79,4 +79,22 @@ public class GlobalExceptionHandler {
             org.springframework.web.bind.MissingRequestHeaderException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Missing required header: " + ex.getHeaderName(), request);
     }
+
+    // ?email= missing → 400
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(
+            org.springframework.web.bind.MissingServletRequestParameterException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Missing required parameter: " + ex.getParameterName(), request);
+    }
+
+    // @Email / @NotBlank on a @RequestParam failed → 400
+    @ExceptionHandler(org.springframework.web.method.annotation.HandlerMethodValidationException.class)
+    public ResponseEntity<ApiError> handleParamValidation(
+            org.springframework.web.method.annotation.HandlerMethodValidationException ex, HttpServletRequest request) {
+        String message = ex.getAllErrors().stream()
+                .map(org.springframework.context.MessageSourceResolvable::getDefaultMessage)
+                .findFirst()
+                .orElse("Invalid request parameter");
+        return build(HttpStatus.BAD_REQUEST, message, request);
+    }
 }
