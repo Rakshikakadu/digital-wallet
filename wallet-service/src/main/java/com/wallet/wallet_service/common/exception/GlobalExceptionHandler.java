@@ -72,4 +72,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleMethodNotAllowed(HttpServletRequest request) {
         return build(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method not allowed for this endpoint", request);
     }
+
+    // Required header missing, e.g. Idempotency-Key → 400 (not 500)
+    @ExceptionHandler(org.springframework.web.bind.MissingRequestHeaderException.class)
+    public ResponseEntity<ApiError> handleMissingHeader(
+            org.springframework.web.bind.MissingRequestHeaderException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Missing required header: " + ex.getHeaderName(), request);
+    }
 }

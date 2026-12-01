@@ -21,3 +21,5 @@ app:
     pin:
       max-attempts: 3
       lock-duration: 30m
+  payment:
+    provider: dummy
