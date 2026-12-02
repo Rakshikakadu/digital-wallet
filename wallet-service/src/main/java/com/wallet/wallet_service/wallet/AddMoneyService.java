@@ -3,6 +3,7 @@ package com.wallet.wallet_service.wallet;
 import com.wallet.wallet_service.common.exception.IdempotencyKeyConflictException;
 import com.wallet.wallet_service.common.exception.InvalidRequestException;
 import com.wallet.wallet_service.common.exception.ResourceNotFoundException;
+import com.wallet.wallet_service.common.util.IdempotencyKeys;
 import com.wallet.wallet_service.ledger.LedgerEntry;
 import com.wallet.wallet_service.ledger.LedgerEntryRepository;
 import com.wallet.wallet_service.payment.PaymentProvider;
@@ -27,7 +28,7 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class AddMoneyService {
 
-    private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
+    //private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
 
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
@@ -38,7 +39,9 @@ public class AddMoneyService {
     private final Clock clock;
 
     public AddMoneyResponse addMoney(Long userId, BigDecimal amount, String idempotencyKey) {
-        validateIdempotencyKey(idempotencyKey);
+        //validateIdempotencyKey(idempotencyKey);
+        IdempotencyKeys.validate(idempotencyKey);
+
         Wallet wallet = findWallet(userId);
 
         // 1. Retry of a request we've already seen? Return the original result.
@@ -99,11 +102,11 @@ public class AddMoneyService {
         return AddMoneyResponse.of(tx, currentBalance);
     }
 
-    private void validateIdempotencyKey(String key) {
-        if (key == null || key.isBlank() || key.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
-            throw new InvalidRequestException("Idempotency-Key must be 1 to 100 characters");
-        }
-    }
+//    private void validateIdempotencyKey(String key) {
+//        if (key == null || key.isBlank() || key.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
+//            throw new InvalidRequestException("Idempotency-Key must be 1 to 100 characters");
+//        }
+//    }
 
     private Wallet findWallet(Long userId) {
         return walletRepository.findByUserId(userId)

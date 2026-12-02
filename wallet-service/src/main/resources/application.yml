@@ -21,5 +21,9 @@ app:
     pin:
       max-attempts: 3
       lock-duration: 30m
+    transfer:
+      min-amount: 1.00
+      max-amount: 10000.00
+      daily-limit: 25000.00
   payment:
     provider: dummy

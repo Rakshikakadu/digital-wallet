@@ -109,6 +109,13 @@ public class Transaction {
                 && this.amount.compareTo(amount) == 0;
     }
 
+    public boolean isTransferFor(Long fromWalletId, Long toWalletId, BigDecimal amount) {
+        return type == TransactionType.TRANSFER
+                && this.fromWalletId.equals(fromWalletId)
+                && this.toWalletId.equals(toWalletId)
+                && this.amount.compareTo(amount) == 0;
+    }
+
     private void requirePending() {
         if (status != TransactionStatus.PENDING) {
             throw new IllegalStateException("Transaction " + referenceId + " is already " + status);
