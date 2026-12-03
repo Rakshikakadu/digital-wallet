@@ -1,6 +1,7 @@
 package com.wallet.wallet_service.transaction;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -8,9 +9,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+public interface TransactionRepository extends JpaRepository<Transaction, Long>,
+        JpaSpecificationExecutor<Transaction> {
 
     Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
+
+    Optional<Transaction> findByReferenceId(String referenceId);
 
     @Query("""
             SELECT SUM(t.amount) FROM Transaction t

@@ -121,4 +121,19 @@ public class Transaction {
             throw new IllegalStateException("Transaction " + referenceId + " is already " + status);
         }
     }
+
+    public boolean isVisibleTo(Long walletId) {
+        if (walletId.equals(fromWalletId)) {
+            return true;                                   // sender sees everything they sent
+        }
+        return walletId.equals(toWalletId)
+                && (type == TransactionType.ADD_MONEY || status == TransactionStatus.SUCCESS);
+    }
+
+    public TransactionDirection directionFor(Long walletId) {
+        if (type == TransactionType.ADD_MONEY) {
+            return TransactionDirection.ADDED;
+        }
+        return walletId.equals(fromWalletId) ? TransactionDirection.SENT : TransactionDirection.RECEIVED;
+    }
 }
