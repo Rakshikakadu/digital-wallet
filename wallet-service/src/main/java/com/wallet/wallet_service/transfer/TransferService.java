@@ -4,6 +4,7 @@ import com.wallet.wallet_service.common.exception.IdempotencyKeyConflictExceptio
 import com.wallet.wallet_service.common.exception.ResourceNotFoundException;
 import com.wallet.wallet_service.common.exception.TransferLimitException;
 import com.wallet.wallet_service.common.util.IdempotencyKeys;
+import com.wallet.wallet_service.events.WalletEventPublisher;
 import com.wallet.wallet_service.ledger.LedgerEntry;
 import com.wallet.wallet_service.ledger.LedgerEntryRepository;
 import com.wallet.wallet_service.transaction.ReferenceIdGenerator;
@@ -43,6 +44,7 @@ public class TransferService {
     private final TransferProperties limits;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
+    private final WalletEventPublisher walletEvents;
 
     public TransferResponse transfer(Long senderUserId, TransferRequest request, String idempotencyKey) {
         // 1. Basic checks
@@ -89,12 +91,13 @@ public class TransferService {
 
         if (failureReason.isPresent()) {
             tx.markFailed(failureReason.get(), now);
-        } else {
+        } else  {
             sender.debit(amount);
             receiver.credit(amount);
             ledgerEntryRepository.save(LedgerEntry.debit(tx.getId(), sender.getId(), amount, sender.getBalance()));
             ledgerEntryRepository.save(LedgerEntry.credit(tx.getId(), receiver.getId(), amount, receiver.getBalance()));
             tx.markSuccess(null, now);
+            walletEvents.transferCompleted(tx, sender.getUserId(), recipient);   // ← new
         }
 
         return TransferResponse.of(tx, RecipientResponse.from(recipient), sender.getBalance());

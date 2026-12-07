@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import com.wallet.wallet_service.events.WalletEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -37,6 +38,7 @@ public class AddMoneyService {
     private final ReferenceIdGenerator referenceIdGenerator;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
+    private final WalletEventPublisher walletEvents;
 
     public AddMoneyResponse addMoney(Long userId, BigDecimal amount, String idempotencyKey) {
         //validateIdempotencyKey(idempotencyKey);
@@ -88,6 +90,7 @@ public class AddMoneyService {
             ledgerEntryRepository.save(
                     LedgerEntry.credit(tx.getId(), wallet.getId(), tx.getAmount(), wallet.getBalance()));
             tx.markSuccess(result.providerReference(), now);
+            walletEvents.moneyAdded(tx, userId);                                 // ← new
         } else {
             tx.markFailed(result.failureReason(), now);
         }

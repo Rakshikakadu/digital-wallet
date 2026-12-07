@@ -3,6 +3,7 @@ package com.wallet.wallet_service.transfer;
 import com.wallet.wallet_service.common.exception.IdempotencyKeyConflictException;
 import com.wallet.wallet_service.common.exception.InvalidPinException;
 import com.wallet.wallet_service.common.exception.TransferLimitException;
+import com.wallet.wallet_service.events.WalletEventPublisher;
 import com.wallet.wallet_service.ledger.LedgerEntry;
 import com.wallet.wallet_service.ledger.LedgerEntryRepository;
 import com.wallet.wallet_service.support.TestEntities;
@@ -64,6 +65,7 @@ class TransferServiceTest {
     private TransferService transferService;
     private Wallet senderWallet;
     private Wallet recipientWallet;
+    @Mock private WalletEventPublisher walletEvents;
 
     @BeforeEach
     void setUp() {
@@ -72,7 +74,7 @@ class TransferServiceTest {
 
         transferService = new TransferService(walletRepository, transactionRepository, ledgerEntryRepository,
                 recipientService, pinService, referenceIdGenerator, limits, transactionTemplate,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), walletEvents);
 
         senderWallet = TestEntities.withId(new Wallet(SENDER_USER_ID), SENDER_WALLET_ID);
         senderWallet.credit(new BigDecimal("1000.00"));
@@ -112,6 +114,7 @@ class TransferServiceTest {
         ArgumentCaptor<LedgerEntry> ledger = ArgumentCaptor.forClass(LedgerEntry.class);
         verify(ledgerEntryRepository, times(2)).save(ledger.capture());
         assertThat(ledger.getAllValues()).extracting(LedgerEntry::getEntryType).containsExactly(DEBIT, CREDIT);
+        verify(walletEvents).transferCompleted(any(Transaction.class), eq(SENDER_USER_ID), any(User.class));
     }
 
     @Test
@@ -123,6 +126,7 @@ class TransferServiceTest {
         assertThat(senderWallet.getBalance()).isEqualByComparingTo("1000.00");
         assertThat(recipientWallet.getBalance()).isEqualByComparingTo("0.00");
         verify(ledgerEntryRepository, never()).save(any());
+        verifyNoInteractions(walletEvents);
     }
 
     @Test
