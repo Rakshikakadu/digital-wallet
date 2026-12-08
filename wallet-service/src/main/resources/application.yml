@@ -8,10 +8,21 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
   flyway:
     enabled: true
     locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
 
 server:
   port: 8080
@@ -30,3 +41,12 @@ app:
       daily-limit: 25000.00
   payment:
     provider: dummy
+  outbox:
+    batch-size: 50
+    max-attempts: 20
+    poll-interval-ms: 1000
+    send-timeout: 5s
+
+logging:
+  level:
+    org.apache.kafka: WARN

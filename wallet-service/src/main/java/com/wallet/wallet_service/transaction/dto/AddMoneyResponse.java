@@ -1,7 +1,6 @@
-package com.wallet.wallet_service.wallet.dto;
+package com.wallet.wallet_service.transaction.dto;
 
 import com.wallet.wallet_service.transaction.Transaction;
-import com.wallet.wallet_service.transaction.dto.TransactionResponse;
 
 import java.math.BigDecimal;
 

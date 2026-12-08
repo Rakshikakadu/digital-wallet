@@ -51,6 +51,23 @@ public class OutboxEvent {
     @Column(name = "published_at")
     private Instant publishedAt;
 
+    private static final int MAX_ERROR_LENGTH = 500;
+
+    public void markPublished(Instant publishedAt) {
+        this.status = OutboxStatus.PUBLISHED;
+        this.publishedAt = publishedAt;
+        this.lastError = null;
+    }
+
+    public void recordFailedAttempt(String error, int maxAttempts) {
+        this.attempts++;
+        this.lastError = error == null ? null
+                : error.substring(0, Math.min(error.length(), MAX_ERROR_LENGTH));
+        if (this.attempts >= maxAttempts) {
+            this.status = OutboxStatus.FAILED;
+        }
+    }
+
     private OutboxEvent(UUID eventId, String eventType, String topic, String messageKey, String payload) {
         this.eventId = eventId;
         this.eventType = eventType;
