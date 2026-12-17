@@ -5,6 +5,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/notifications
     username: wallet
     password: wallet
+    hikari:
+      connection-timeout: 5000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -18,6 +20,9 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 server:
   port: 8081
@@ -25,6 +30,12 @@ server:
 app:
   jwt:
     secret: ${JWT_SECRET:local-dev-secret-key-change-this-in-production-123456}
+  kafka:
+    retry:
+      max-retries: 3
+      initial-interval: 1s
+      multiplier: 2.0
+      max-interval: 10s
 
 logging:
   level:

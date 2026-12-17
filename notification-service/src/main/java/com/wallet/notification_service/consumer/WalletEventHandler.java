@@ -48,6 +48,7 @@ public class WalletEventHandler {
     }
 
     private void onTransferCompleted(TransferCompletedPayload p) {
+        requireFields(p.referenceId(), p.senderUserId(), p.recipientUserId(), p.amount());
         String amount = rupees(p.amount());
 
         notificationRepository.save(Notification.create(p.recipientUserId(), NotificationType.MONEY_RECEIVED,
@@ -58,8 +59,17 @@ public class WalletEventHandler {
     }
 
     private void onMoneyAdded(MoneyAddedPayload p) {
+        requireFields(p.referenceId(), p.userId(), p.amount());
         notificationRepository.save(Notification.create(p.userId(), NotificationType.MONEY_ADDED,
                 "Money added", rupees(p.amount()) + " added to your wallet", p.referenceId()));
+    }
+
+    private static void requireFields(Object... values) {
+        for (Object value : values) {
+            if (value == null) {
+                throw new InvalidEventException("Event payload is missing required fields");
+            }
+        }
     }
 
     private static String rupees(BigDecimal amount) {
