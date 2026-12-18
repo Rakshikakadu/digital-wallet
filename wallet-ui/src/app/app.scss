@@ -1,0 +1,17 @@
+.demo {
+  font-family: system-ui, sans-serif;
+  max-width: 420px;
+  margin: 80px auto;
+  padding: 32px;
+  border-radius: 20px;
+  background: #4338ca;
+  color: #fff;
+}
+.label { margin: 0; color: #e0e7ff; font-size: 14px; }
+.amount { margin: 8px 0 24px; font-size: 40px; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 12px; }
+button {
+  height: 44px; padding: 0 18px; border: 0; border-radius: 12px;
+  background: #fff; color: #4338ca; font-weight: 600; cursor: pointer;
+}
+.note { margin-top: 20px; color: #e0e7ff; }

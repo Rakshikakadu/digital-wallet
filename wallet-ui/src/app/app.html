@@ -1,0 +1,13 @@
+<main class="demo">
+  <p class="label">Available balance</p>
+  <h1 class="amount">{{ formattedBalance() }}</h1>
+
+  <div class="actions">
+    <button type="button" (click)="addMoney(500)">+ ₹500</button>
+    <button type="button" (click)="addMoney(1000)">+ ₹1,000</button>
+  </div>
+
+  @if (balance() > 20000) {
+    <p class="note">You've crossed ₹20,000.</p>
+  }
+</main>
